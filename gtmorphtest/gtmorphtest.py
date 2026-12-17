@@ -95,8 +95,11 @@ class UI(ArgumentParser):
 
         self.add_argument("test_file",
                           help="YAML file with test rules")
-
-        self.test = MorphTest(self.parse_args())
+        try:
+            self.test = MorphTest(self.parse_args())
+        except AttributeError as ae:
+            print("probably something wrong with the yaml file")
+            sys.exit(1)
 
     def start(self) -> NoReturn:
         """Run the tests, print the collected output, and exit.

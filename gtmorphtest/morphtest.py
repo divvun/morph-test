@@ -12,6 +12,8 @@ from io import StringIO
 from subprocess import PIPE, Popen
 from typing import Any
 
+import yaml
+
 from .lexc import parse_lexc_trans
 from .testfile import TestCase, TestFile
 from .utils import COLORS, check_path_exists, colourise, string_to_list
@@ -340,8 +342,16 @@ class MorphTest:
                                                                   args.section),
                                                  args.section)
             else:
-                self.config = TestFile(yaml_load_ordered(configfile),
-                                       args.section)
+                try:
+                    self.config = TestFile(yaml_load_ordered(configfile),
+                                           args.section)
+                except yaml.parser.ParserError as pe:
+                    mark = pe.problem_mark
+                    print(f"{configfile.name}:"
+                          f"{mark.line + 1}.{mark.column + 1}"
+                          ": YAML parser error:")
+                    print(pe.problem)
+                    raise AttributeError("broken yaml") from pe
 
         d = os.path.dirname(fn)
         if d:
